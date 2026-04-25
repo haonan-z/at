@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="反脆弱">
+<title>反脆弱协议 · V5</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a0e0c'/%3E%3Ctext x='50' y='68' text-anchor='middle' fill='%234ade80' font-size='56' font-family='system-ui' font-weight='900'%3EAF%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0a0e0c;
+  --card: rgba(255,255,255,0.03);
+  --cardB: rgba(255,255,255,0.07);
+  --text: #e8ede9;
+  --dim: #7a8a7e;
+  --muted: #475569;
+  --accent: #4ade80;
+  --fast: #fb923c;
+  --green: #4ade80;
+  --yellow: #facc15;
+  --red: #f87171;
+  --m1: #60a5fa;
+  --m2: #a78bfa;
+  --m3: #34d399;
+  --m4: #fbbf24;
+  --tennis: #22d3ee;
+  --swim: #38bdf8;
+  --mono: "JetBrains Mono", "SF Mono", "Courier New", monospace;
+  --serif: Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(ellipse at top, rgba(74,222,128,0.04) 0%, transparent 50%);
+}
+#app { max-width: 720px; margin: 0 auto; padding: 0 0 120px; }
+
+/* HEADER */
+.header { padding: 36px 22px 22px; border-bottom: 1px solid var(--cardB); }
+.header.sub { padding: 18px 22px 14px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; background: var(--bg); z-index: 10; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.back-btn {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--cardB);
+  color: var(--dim); width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 20px; flex-shrink: 0;
+}
+.back-btn:active { background: rgba(255,255,255,0.08); }
+.tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.h1 { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.1; margin: 0 0 6px; }
+.h2 { font-size: 18px; font-weight: 800; margin: 0; }
+.sub-desc { font-size: 12px; color: var(--dim); line-height: 1.55; }
+
+/* SECTIONS */
+.content { padding: 22px; }
+.section { margin-bottom: 28px; }
+.section-title { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; color: var(--dim); text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+.section-count { color: var(--accent); }
+
+/* CARDS */
+.card {
+  background: var(--card); border: 1px solid var(--cardB);
+  border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+  cursor: pointer; transition: all 0.15s;
+}
+.card:active { background: rgba(255,255,255,0.05); transform: scale(0.99); }
+.card.disabled { opacity: 0.4; cursor: default; }
+.card-row { display: flex; align-items: center; gap: 12px; }
+.card-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 13px; font-weight: 800;
+  flex-shrink: 0; letter-spacing: 0.05em;
+}
+.card-body { flex: 1; min-width: 0; }
+.card-name { font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.card-desc { font-size: 11.5px; color: var(--dim); line-height: 1.5; }
+.card-arrow { color: var(--muted); font-size: 20px; flex-shrink: 0; }
+
+/* PILL */
+.pill {
+  display: inline-block; font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.08em; padding: 3px 8px; border-radius: 3px;
+  font-weight: 700; text-transform: uppercase; white-space: nowrap;
+}
+
+/* NECK PROTOCOL - SELECTABLE */
+.neck-row { display: flex; gap: 6px; margin-bottom: 8px; }
+.neck-btn {
+  flex: 1; background: transparent; border: 1px solid;
+  border-radius: 6px; padding: 10px 8px; cursor: pointer;
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; transition: all 0.2s;
+  text-align: center;
+}
+.neck-btn.dim { opacity: 0.25; filter: grayscale(0.6); }
+.neck-btn.on { opacity: 1; filter: none; }
+.neck-status-box {
+  padding: 12px 14px; border-radius: 6px; font-size: 12.5px;
+  line-height: 1.55; margin-bottom: 4px;
+}
+.neck-hint { font-size: 11px; color: var(--dim); margin-top: 6px; text-align: center; font-family: var(--mono); letter-spacing: 0.05em; }
+
+/* DAILY ESSENTIAL */
+.daily-card { background: var(--card); border: 1px solid var(--cardB); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
+.daily-head { display: flex; gap: 10px; align-items: flex-start; }
+.cbx {
+  width: 22px; height: 22px; border-radius: 5px;
+  border: 1.5px solid var(--muted); background: transparent;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  padding: 0; flex-shrink: 0; transition: all 0.15s;
+}
+.cbx.on { background: var(--accent); border-color: var(--accent); }
+.cbx.on::after { content: "✓"; color: #0a0e0c; font-weight: 900; font-size: 13px; line-height: 1; }
+
+.daily-name { font-size: 13.5px; font-weight: 700; }
+.daily-en { font-size: 10.5px; color: var(--muted); font-style: italic; margin-left: 6px; }
+.daily-time { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+.line-through { text-decoration: line-through; color: var(--dim); }
+
+/* EXERCISE CARD (detail view) */
+.ex {
+  border-left: 2px solid var(--accent);
+  padding: 12px 14px 12px 14px;
+  margin-bottom: 6px;
+  background: rgba(255,255,255,0.015);
+  border-radius: 0 8px 8px 0;
+}
+.ex.done { background: rgba(74,222,128,0.04); }
+.ex-head { display: flex; gap: 10px; align-items: flex-start; }
+.ex-body { flex: 1; min-width: 0; }
+.ex-row1 { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; margin-bottom: 4px; }
+.ex-name { font-size: 14px; font-weight: 700; line-height: 1.3; }
+.ex-en { color: var(--muted); font-size: 10.5px; font-weight: 400; font-style: italic; }
+.ex-load { font-family: var(--mono); font-size: 10.5px; color: var(--dim); margin-bottom: 6px; }
+.ex-primary { font-size: 13px; color: #c8d2cb; line-height: 1.55; }
+.done .ex-name, .done .ex-primary { color: var(--dim); }
+.done .ex-name { text-decoration: line-through; }
+
+.btn-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.mini-btn {
+  font-size: 10.5px; font-family: var(--mono);
+  color: var(--dim); background: rgba(255,255,255,0.03);
+  border: 1px solid var(--cardB); border-radius: 4px;
+  padding: 5px 10px; cursor: pointer; letter-spacing: 0.05em;
+}
+.mini-btn.on { color: var(--accent); background: rgba(74,222,128,0.08); border-color: rgba(74,222,128,0.4); }
+.mini-btn.timer { color: var(--accent); }
+
+.ex-expand { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--cardB); }
+.block-title { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.15em; color: var(--dim); margin-bottom: 8px; text-transform: uppercase; }
+.bullets { }
+.bullet { font-size: 12px; padding: 3px 0 3px 14px; position: relative; line-height: 1.55; }
+.bullet::before { content: "›"; position: absolute; left: 0; color: var(--accent); font-family: var(--mono); }
+
+.mistake { font-size: 11.5px; background: rgba(248,113,113,0.05); border: 1px solid rgba(248,113,113,0.15); border-radius: 4px; padding: 7px 10px; margin-bottom: 4px; line-height: 1.5; }
+.mistake-what { color: var(--red); font-weight: 700; }
+.mistake-why { color: var(--dim); }
+.mistake-fix { margin-top: 3px; }
+.mistake-fix::before { content: "✓ "; color: var(--green); }
+
+.flag-yellow { font-size: 11.5px; color: var(--yellow); background: rgba(250,204,21,0.06); border: 1px solid rgba(250,204,21,0.2); border-radius: 4px; padding: 7px 11px; line-height: 1.5; margin-top: 10px; }
+
+/* MODE TOGGLE */
+.mode-toggle { display: flex; background: rgba(255,255,255,0.02); border: 1px solid var(--cardB); border-radius: 8px; padding: 3px; margin-bottom: 14px; }
+.mode-btn { flex: 1; padding: 8px 12px; background: transparent; border: 1px solid transparent; border-radius: 6px; cursor: pointer; color: var(--dim); font-family: inherit; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.mode-btn.on { font-weight: 700; }
+.mode-btn .en { font-size: 9px; font-family: var(--mono); letter-spacing: 0.1em; opacity: 0.7; }
+
+/* SUPERSET */
+.superset {
+  border: 1px dashed var(--fast);
+  border-radius: 8px; padding: 10px; margin-bottom: 12px;
+  background: rgba(251,146,60,0.04);
+}
+.superset-head {
+  font-size: 10px; font-family: var(--mono);
+  color: var(--fast); letter-spacing: 0.15em;
+  margin-bottom: 8px; font-weight: 700;
+}
+.no-rest { text-align: center; color: var(--fast); font-size: 11px; padding: 4px 0; font-family: var(--mono); }
+
+/* WARMUP / STRETCH LIST */
+.warmup-item { font-size: 12.5px; padding: 3px 0 3px 14px; position: relative; line-height: 1.5; }
+.warmup-item::before { content: "·"; position: absolute; left: 0; color: var(--muted); }
+
+/* ALERT */
+.alert-yellow { font-size: 11.5px; color: var(--yellow); background: rgba(250,204,21,0.06); border: 1px solid rgba(250,204,21,0.2); border-radius: 5px; padding: 8px 11px; line-height: 1.5; margin-bottom: 14px; }
+.alert-fast { font-size: 12px; color: #fed7aa; background: rgba(251,146,60,0.05); border: 1px solid rgba(251,146,60,0.3); border-radius: 5px; padding: 10px 12px; line-height: 1.6; margin-bottom: 14px; }
+
+.duration-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--cardB); }
+
+/* PROGRESS */
+.progress { height: 3px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; margin-top: 8px; }
+.progress-bar { height: 100%; background: var(--accent); transition: width 0.3s; }
+
+/* FLOATING TIMER */
+.timer {
+  position: fixed; bottom: 14px; left: 14px; right: 14px;
+  max-width: 692px; margin: 0 auto;
+  background: #0d1611; border: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.5), 0 0 40px rgba(74,222,128,0.12);
+  padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+  z-index: 1000; font-family: var(--mono);
+  transform: translateY(200%); transition: transform 0.3s;
+}
+.timer.on { transform: translateY(0); }
+.timer.done { background: var(--accent); border-color: var(--accent); color: #0a0e0c; }
+.timer-label { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700; color: var(--accent); }
+.timer.done .timer-label { color: #0a0e0c; }
+.timer-num { font-size: 28px; font-weight: 800; line-height: 1; margin-top: 2px; color: var(--text); }
+.timer.done .timer-num { color: #0a0e0c; }
+.timer-btns { display: flex; gap: 6px; }
+.timer-btn {
+  background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.4);
+  color: var(--accent); border-radius: 4px; padding: 6px 10px;
+  font-size: 11px; font-family: var(--mono); cursor: pointer;
+}
+.timer-btn.cancel { background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.4); color: var(--red); font-weight: 700; }
+.timer.done .timer-btn { background: rgba(0,0,0,0.2); border-color: rgba(0,0,0,0.3); color: #0a0e0c; }
+
+/* QUICK TIMER */
+.quick-timer { display: flex; gap: 6px; flex-wrap: wrap; }
+.quick-timer .mini-btn { font-size: 12px; padding: 8px 14px; color: var(--accent); background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.4); font-weight: 700; }
+
+/* STRETCH CARD */
+.stretch {
+  border-left: 2px solid var(--accent);
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  background: rgba(255,255,255,0.015);
+  border-radius: 0 8px 8px 0;
+}
+
+/* HOME TILE GRID */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile {
+  background: var(--card); border: 1px solid var(--cardB);
+  border-left-width: 3px;
+  border-radius: 10px; padding: 14px;
+  cursor: pointer; transition: all 0.15s;
+  min-height: 88px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.tile:active { transform: scale(0.98); background: rgba(255,255,255,0.04); }
+.tile-tag { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; }
+.tile-name { font-size: 15px; font-weight: 700; margin-top: 4px; }
+.tile-en { font-size: 10px; color: var(--muted); font-style: italic; margin-top: 2px; }
+
+/* LIST STYLES */
+.flow-bar { background: rgba(255,255,255,0.02); border: 1px solid var(--cardB); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+.flow-items { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.flow-item { font-family: var(--mono); font-size: 11px; font-weight: 700; border-radius: 4px; padding: 3px 8px; border: 1px solid; }
+
+/* FOOTER */
+.footer { text-align: center; padding: 24px 0 0; color: var(--muted); font-size: 10px; font-family: var(--mono); letter-spacing: 0.18em; }
+.footer .sub { font-size: 9px; color: var(--dim); margin-top: 6px; display: inline-block; }
+
+/* BIG RESET */
+.reset-btn { width: 100%; padding: 12px; background: rgba(248,113,113,0.05); border: 1px solid rgba(248,113,113,0.3); border-radius: 6px; color: var(--red); font-family: inherit; font-size: 12px; cursor: pointer; font-weight: 700; letter-spacing: 0.05em; }
+
+/* DETAIL SECTION */
+.detail-section { background: var(--card); border: 1px solid var(--cardB); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.detail-section-title { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; color: var(--dim); margin-bottom: 10px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// =====================================================
+// DATA
+// =====================================================
+
+const DAILY = [
+  { id: "zz", n: "站桩", e: "Zhàn Zhuāng", time: "5-10分钟", when: "晨起或睡前",
+    primary: "降皮质醇 → 改善深睡 → 训练恢复的底层杠杆",
+    detail: [
+      "双脚与肩同宽，脚尖微外八，膝微弯不锁死",
+      "双手抬至胸前，如抱球，手指相对不碰",
+      "肩膀下沉不耸肩，腋下留一拳空隙",
+      "舌抵上腭，鼻呼吸",
+      "眼微闭或平视前方一点，不聚焦",
+      "重心略偏前脚掌",
+      "腿抖正常，不对抗，让它抖",
+      "杂念冒出来——不管它，注意力拉回双手"
+    ]
+  },
+  { id: "ct", n: "下巴回收", e: "Chin Tuck", time: "2 × 10次 × 5秒", when: "训练前做",
+    primary: "颈椎主动减压；左侧不适时优先做",
+    detail: [
+      "坐直或站直，目视前方",
+      "想象有人轻推后脑勺，下巴水平后缩（不是低头）",
+      "做对的标志：后颈有轻微拉伸感，会出现双下巴",
+      "保持 5 秒，慢慢放回，算 1 次",
+      "左侧不适时优先做"
+    ]
+  },
+  { id: "ss", n: "Split Step 练习", e: "Split Step", time: "5分钟", when: "拉伸后附加",
+    primary: "网球第一优先级技能；解决接球迟到的根因",
+    detail: [
+      "阶段 1：原地站立弹跳 30 秒",
+      "阶段 2：单脚交替弹跳 30 秒",
+      "阶段 3：弹跳 + 假设挥拍方向，左右各 30 秒",
+      "重点：落地瞬间膝盖微弯准备启动",
+      "比技术训练优先级更高——是接球时机的根本"
+    ]
+  }
+];
+
+// EXERCISE DATABASE
+const EX = {
+  inclinePress: {
+    n: "上斜哑铃卧推", e: "Incline DB Press",
+    sets: "3 × 8-10", load: "20lb × 2", rpe: "RPE 7-8", rest: 90,
+    primary: "凳子45度，4秒下放感受胸肌拉开，最后1次留余力。",
+    detail: [
+      "凳子设到 45 度——Matrix 凳子从平躺往上数第二或第三格",
+      "下放节奏：4 秒下放 → 底部停 1 秒 → 1 秒推起",
+      "挺胸但不耸肩，肩膀往后下沉，胸腔顶起来",
+      "推起时不要把肩膀送出去，肩胛保持后收锁死",
+      "RPE 7-8：完成最后一次还能再做 2-3 个"
+    ],
+    mistakes: [
+      { what: "肩膀前送", why: "胸肌张力丢失，转移到前三角", fix: "肩胛锁死，全程不动" },
+      { what: "下放过快", why: "失去离心刺激", fix: "默数 4 秒下放" }
+    ]
+  },
+  cableFly: {
+    n: "绳索夹胸（变高度）", e: "Cable Chest Fly",
+    sets: "3 × 12-15", load: "中重量", rpe: "RPE 7", rest: 75,
+    primary: "三组分别用高/中/低三档，双手交叉过中线停 2 秒。",
+    detail: [
+      "三组三个高度：高位→胸下束；中位→中束；低位→上束",
+      "顺序从高到低，每组之间调一次滑轮",
+      "站位两根绳索正中间，一脚微微前置稳定重心",
+      "身体微微前倾 10-15 度",
+      "肘关节微弯 15-20 度——全程锁死不变",
+      "张开 4 秒，不让肩膀前滚",
+      "夹拢想象「双臂抱大树」",
+      "终点双手交叉过中线，停 2 秒挤压"
+    ],
+    mistakes: [
+      { what: "肘关节角度变化", why: "变成三头/前三角发力", fix: "开始前定好弯肘角度，全程不变" },
+      { what: "中间没交叉就回去", why: "丢失最关键的顶峰收缩", fix: "交叉过中线停 2 秒" },
+      { what: "重量太大被拉走", why: "肩膀前滚，肩袖受压", fix: "宁可轻 10 磅，要能控制全程" }
+    ]
+  },
+  halfKneelingPress: {
+    n: "半跪姿单臂推举", e: "Half-Kneeling Press",
+    sets: "3 × 10-12/侧", load: "20lb", rpe: "RPE 7", rest: 75,
+    primary: "夹紧跪地侧屁股——这是为了拉伸髋屈肌，屁股不夹腰会受力。",
+    detail: [
+      "一条腿跪地（垫毛巾），另一条腿在前 90 度撑住",
+      "夹紧跪地侧的臀部——这是动作的灵魂",
+      "屁股不夹：骨盆前倾，腰椎承担推举重量",
+      "屁股夹紧：骨盆中立，髋屈肌被强制拉伸",
+      "核心收紧，身体不许前后晃",
+      "推举：纯粹的肩部垂直推"
+    ],
+    flag: "颈部黄档：减重至 15lb，幅度减半"
+  },
+  lateralRaise: {
+    n: "哑铃侧平举", e: "Lateral Raise",
+    sets: "3 × 12-15", load: "7lb（或 5lb）", rpe: "RPE 7", rest: 60,
+    primary: "往远处「扔」，不是往上「提」。小拇指略高于大拇指。",
+    detail: [
+      "起始：哑铃在身体两侧，肘微弯",
+      "想象往远处扔东西",
+      "小拇指略高于大拇指——像倒水",
+      "抬到肩高即可，不用更高",
+      "下放 4 秒，控制",
+      "不耸肩借力"
+    ],
+    flag: "颈部黄档：跳过此动作"
+  },
+  pallofPress: {
+    n: "Pallof Press 抗旋转", e: "Pallof Press",
+    sets: "3 × 10-12/侧", load: "中等（撑住 3 秒）", rpe: "—", rest: 60,
+    primary: "等长抗旋转——核心对抗被旋转的冲动，不是发力转。",
+    detail: [
+      "侧对龙门架站立，距离半臂",
+      "脚与肩同宽，膝微弯",
+      "双手握把手在胸前",
+      "推出去，撑住 3 秒",
+      "肌肉在「阻止动作」，不是「做动作」",
+      "慢推慢收，不要快",
+      "网球/滑雪的旋转刹车能力"
+    ]
+  },
+  latPulldown: {
+    n: "高位下拉", e: "Lat Pulldown",
+    sets: "3 × 10-12", load: "渐进超负荷", rpe: "RPE 7-8", rest: 90,
+    primary: "先沉肩再拉手——肩胛先压死，再用背带肘下来。",
+    detail: [
+      "Matrix 机器——每次记录重量并尝试加 2.5 磅",
+      "先沉肩：把肩膀往下压进裤兜，锁死",
+      "再拉手：肩膀锁死后，背阔肌带肘往下",
+      "肘下拉到肋骨高度，不是到肚子",
+      "顶峰停 1 秒，4 秒还原",
+      "握力先于背力时用助力带"
+    ],
+    flag: "颈部黄档：降重 30%"
+  },
+  chestRow: {
+    n: "上斜俯身划船", e: "Chest-Supported Row",
+    sets: "3 × 10-12", load: "20lb × 2", rpe: "RPE 7-8", rest: 90,
+    primary: "胸贴死凳子，腰椎零压力。哑铃拉向腰际，不是腋下。",
+    detail: [
+      "上斜凳约 30-45 度",
+      "胸贴死，全程不离开",
+      "哑铃拉向腰际位置",
+      "顶峰挤压肩胛骨，停 1 秒",
+      "4 秒下放",
+      "肘走向接近身体，不外展"
+    ]
+  },
+  straightArm: {
+    n: "直臂下压", e: "Straight-Arm Pulldown",
+    sets: "3 × 12", load: "中等", rpe: "RPE 7", rest: 60,
+    primary: "全程肘锁死微弯，只用背阔肌把绳索压到大腿前。",
+    detail: [
+      "龙门架高位滑轮",
+      "双手伸直握直杆或绳索，微弯不变",
+      "纯粹背阔肌发力",
+      "顶峰背阔肌挤压停 1 秒",
+      "4 秒还原",
+      "对颈椎零拉扯"
+    ]
+  },
+  facePull: {
+    n: "面拉", e: "Face Pull",
+    sets: "3 × 15-20", load: "轻重量", rpe: "RPE 6-7", rest: 60,
+    primary: "拇指朝后指——颈椎保命动作，绝不能做成高位划船。",
+    detail: [
+      "龙门架眼睛到额头之间高度",
+      "绳索拉到脸部位置",
+      "双手往两侧分开",
+      "关键：拇指要往后指",
+      "终点像「投降」姿势",
+      "想象「向后撕开绳子」",
+      "重量轻——这不是力量动作，是体态修复"
+    ],
+    flag: "颈部黄档降重 50% / 红档跳过"
+  },
+  woodchopper: {
+    n: "绳索伐木", e: "Cable Woodchopper",
+    sets: "3 × 10/侧", load: "轻中重量", rpe: "重速度", rest: 60,
+    primary: "蹬地转髋发力，手只是绳索的传导者。模拟挥拍。",
+    detail: [
+      "绳索从高位往低斜方向拉",
+      "力量来自蹬地和转动骨盆",
+      "脚转、髋转、肩转——一条动力链",
+      "手臂不主动发力，只是传导",
+      "速度优先，重量次要",
+      "网球挥拍的直接迁移"
+    ]
+  },
+  goblet: {
+    n: "哥布林深蹲", e: "Goblet Squat",
+    sets: "3 × 10", load: "30lb", rpe: "RPE 7", rest: 75,
+    primary: "胸口托住哑铃，肘指地。膝盖跟脚尖方向。",
+    detail: [
+      "哑铃竖着托在胸口前，双手捧住",
+      "肘指向地面",
+      "脚与肩同宽，脚尖微外八",
+      "屁股往后下蹲，膝盖跟脚尖方向",
+      "蹲到大腿与地面平行或略低",
+      "起立时膝盖外展，不内扣"
+    ]
+  },
+  legExt: {
+    n: "腿屈伸", e: "Leg Extension",
+    sets: "3 × 12-15", load: "中等", rpe: "RPE 7-8", rest: 75,
+    primary: "全幅度，顶峰停 1 秒，4 秒还原。膝盖痛立即停。",
+    detail: [
+      "Matrix 机器，膝关节对准旋转轴",
+      "脚踝垫贴在小腿下端",
+      "全幅度伸直，顶峰股四头收缩停 1 秒",
+      "4 秒缓慢还原",
+      "膝盖痛立即停——不要硬撑"
+    ]
+  },
+  rdl: {
+    n: "罗马尼亚硬拉", e: "Romanian Deadlift",
+    sets: "3 × 8-10", load: "20lb × 2", rpe: "RPE 7-8", rest: 90,
+    primary: "推屁股找墙，小腿垂直地面。后链才是网球启动核心。",
+    detail: [
+      "脚与髋同宽，膝盖微弯但全程不变",
+      "推屁股往后找墙——髋关节铰链",
+      "小腿垂直地面，重心在脚后跟",
+      "下放到腘绳肌强烈拉伸",
+      "脊柱中立，不弯腰不拱腰",
+      "腘绳肌发力把屁股推回",
+      "握不住用助力带"
+    ]
+  },
+  legCurl: {
+    n: "腿弯举", e: "Leg Curl",
+    sets: "3 × 12-15", load: "中等", rpe: "RPE 7-8", rest: 75,
+    primary: "屁股别离凳。慢离心，4 秒还原。",
+    detail: [
+      "俯卧或坐姿",
+      "脚踝垫贴跟腱上方",
+      "屁股别离凳——这是腰椎保护",
+      "腘绳肌发力把脚跟拉向屁股",
+      "顶峰挤压停 1 秒",
+      "4 秒缓慢还原"
+    ]
+  },
+  bss: {
+    n: "保加利亚分腿蹲", e: "Bulgarian Split Squat",
+    sets: "3 × 8-10/腿", load: "20lb × 2 垂侧", rpe: "RPE 7-8", rest: 75,
+    primary: "身体微前倾，前膝不超脚尖太多。Split Step 直接迁移。",
+    detail: [
+      "后脚搭凳子，前脚距凳约一大步",
+      "双手垂侧各持 20lb（不是抱胸）",
+      "身体微微前倾",
+      "4 秒缓慢下蹲",
+      "前膝跟脚尖方向",
+      "推地起立",
+      "网球 Split Step 的直接力量迁移"
+    ]
+  },
+  calf: {
+    n: "提踵", e: "Calf Raise",
+    sets: "3 × 15", load: "30lb 或自重", rpe: "RPE 7-8", rest: 45,
+    primary: "顶峰停 1 秒。网球落地的踝关节弹性靠这个。",
+    detail: [
+      "前脚掌站台阶或哑铃片上",
+      "脚跟悬空可以下放",
+      "脚跟下放到全幅度——感受小腿拉伸",
+      "顶峰小腿收缩停 1 秒",
+      "网球落地缓冲、急停启动的弹性来源"
+    ]
+  },
+  dbCurl: {
+    n: "哑铃弯举（站姿）", e: "DB Curl",
+    sets: "3 × 10-12", load: "15-20lb", rpe: "RPE 7-8", rest: 60,
+    primary: "肘固定身体两侧——一旦肘往前跑，二头张力就没了。",
+    detail: [
+      "站姿，肘紧贴身体两侧",
+      "全程肘是轴，只有前臂在动",
+      "底部完全伸直，感受二头拉伸",
+      "顶峰前臂抬到与地面平行或略高",
+      "4 秒下放，控制",
+      "肘往前跑就是借力——立即重置"
+    ]
+  },
+  hammer: {
+    n: "锤式弯举", e: "Hammer Curl",
+    sets: "3 × 10-12", load: "15-20lb", rpe: "RPE 7-8", rest: 60,
+    primary: "拳眼朝上全程不旋腕。一旋腕就变成普通弯举。",
+    detail: [
+      "握法：拳眼朝上（中立握）",
+      "全程不旋转手腕",
+      "肘固定身体两侧",
+      "上抬到顶峰，4 秒下放",
+      "练肱肌和肱桡肌（前臂内侧）",
+      "网球握拍力量的核心"
+    ]
+  },
+  pushdown: {
+    n: "绳索下压", e: "Tricep Pushdown",
+    sets: "3 × 10-12", load: "中等", rpe: "RPE 7-8", rest: 60,
+    primary: "下压到底停 1 秒，还原不到顶（肘 70°），不让肩借力。",
+    detail: [
+      "龙门架高位，绳索把手",
+      "肘紧贴身体两侧",
+      "下压到底，感受三头完全收缩，停 1 秒",
+      "离心还原是增肌关键，4 秒慢慢回",
+      "还原到肘弯 70° 即可——再往上就是肩借力",
+      "全程肘是轴，肘不要前后晃"
+    ]
+  },
+  overhead: {
+    n: "过顶三头伸展", e: "Overhead Tricep Extension",
+    sets: "3 × 10-12", load: "绳索中等", rpe: "RPE 7-8", rest: 60,
+    primary: "肘夹耳，腰收紧——三头长头专属。颈部黄档动作。",
+    detail: [
+      "龙门架低位绳索",
+      "背对龙门架，距离一步",
+      "双手抓绳头举过头顶，肘弯曲前臂垂在脑后",
+      "上臂夹紧贴耳两侧——全程不动",
+      "身体微微前倾 15-20 度",
+      "前臂往前上方伸展，肘是轴",
+      "顶峰三头长头收缩停 1 秒",
+      "下放到前臂完全垂到脑后",
+      "腰要收紧——不收会拱腰"
+    ],
+    mistakes: [
+      { what: "肘往外张", why: "长头退出，肩借力", fix: "上臂夹紧贴耳" },
+      { what: "腰拱起", why: "颈椎压力骤增（黄档来源）", fix: "腹部收紧，或换坐姿" },
+      { what: "幅度不够", why: "长头未充分拉伸", fix: "前臂完全垂到脑后" }
+    ],
+    flag: "颈部黄档：单手交替或换坐姿，重量减半"
+  },
+  wrist: {
+    n: "腕屈伸（双向）", e: "Wrist Curl + Reverse",
+    sets: "2 × 15 双向", load: "5-7lb", rpe: "RPE 7", rest: 45,
+    primary: "前臂贴大腿，只手腕动。全幅度。网球肘预防。",
+    detail: [
+      "前臂贴大腿或长凳，固定不动",
+      "只有手腕在动",
+      "屈肌方向（掌心朝上）：手腕往上卷",
+      "伸肌方向（掌心朝下）：手腕往上抬",
+      "全幅度——完全伸展到完全屈曲",
+      "重量必须轻"
+    ]
+  },
+  deadHang: {
+    n: "Dead Hang 脊柱悬挂", e: "Dead Hang",
+    sets: "1-2 × 30-45 秒", load: "自重，助力带", rpe: "—", rest: 60,
+    primary: "完全放松腹部和肩膀，让肩胛自然上提，被动减压。",
+    detail: [
+      "戴助力带防止手滑",
+      "握住单杠，悬挂",
+      "完全放松——不要主动下沉肩膀",
+      "让肩胛自然上提（被动状态）",
+      "深呼吸，吸气胸腔扩张",
+      "感受脊柱节节拉开",
+      "腹部完全放松",
+      "每次训练必做"
+    ]
+  }
+};
+
+// MODULE STRUCTURE
+const MODULES = {
+  M1: {
+    id: "M1", color: "var(--m1)", name: "推", en: "Push",
+    goal: "胸肩三头 + 髋部解锁 + 核心抗旋转",
+    standard: {
+      duration: "60-75 分钟",
+      warmup: ["扩胸运动 × 20", "肩关节绕环 前后各 15", "Dead Bug 死虫式 2 × 10（腰贴地，慢）"],
+      ex: ["inclinePress", "halfKneelingPress", "lateralRaise", "cableFly", "pallofPress", "deadHang"],
+      stretches: ["pushDoor", "pushHipFlexor", "pushTricep", "pushShoulder", "pushDeadHang"]
+    },
+    fast: {
+      duration: "30-40 分钟",
+      strategy: "保留 3 个核心动作；组间休息 60-90 秒；RPE 提到 8",
+      warmup: ["扩胸 × 15", "肩绕环 × 10"],
+      ex: ["inclinePress", "halfKneelingPress", "lateralRaise", "deadHang"],
+      stretches: ["pushDoor", "pushHipFlexor", "pushDeadHang"]
+    }
+  },
+  M2: {
+    id: "M2", color: "var(--m2)", name: "拉", en: "Pull",
+    goal: "脊柱减压 + 后链 + 旋转链（网球挥拍迁移）",
+    standard: {
+      duration: "60-75 分钟",
+      warmup: ["猫牛式 × 15", "弹力带直臂开肩 × 20"],
+      ex: ["latPulldown", "chestRow", "straightArm", "facePull", "woodchopper", "deadHang"],
+      stretches: ["pullChild", "pullLat", "pullThoracic", "pullChest", "pullDeadHang"]
+    },
+    fast: {
+      duration: "30-40 分钟",
+      strategy: "保留 3 个核心：垂直拉、水平拉、肩后链",
+      warmup: ["猫牛式 × 10", "弹力带 × 15"],
+      ex: ["latPulldown", "chestRow", "facePull", "deadHang"],
+      stretches: ["pullChild", "pullLat", "pullDeadHang"]
+    }
+  },
+  M3: {
+    id: "M3", color: "var(--m3)", name: "腿", en: "Legs",
+    goal: "下肢力量 + 单腿稳定 + 网球启动/急停",
+    note: "网球前后 24 小时不安排 M3。腿恢复优先级 > 训练频率。",
+    standard: {
+      duration: "60-75 分钟",
+      warmup: ["弹力带侧向行走 Monster Walk 2 × 20步/侧（膝外顶）", "腿前后摆动 × 15/腿", "高抬腿 30 秒"],
+      ex: ["goblet", "legExt", "rdl", "legCurl", "bss", "calf", "deadHang"],
+      stretches: ["legFigure4", "legHam", "legHipFlexor", "legQuad", "legCalf", "legGlutePeanut", "legDeadHang"]
+    },
+    fast: {
+      duration: "25-30 分钟",
+      strategy: "保留 3 个最高迁移：后链(RDL)、单腿(BSS)、踝弹性(Calf)",
+      warmup: ["Monster Walk 2 × 15/侧", "腿摆动 × 10/腿"],
+      ex: ["rdl", "bss", "calf", "deadHang"],
+      stretches: ["legFigure4", "legHam", "legHipFlexor", "legCalf", "legDeadHang"]
+    }
+  },
+  M4: {
+    id: "M4", color: "var(--m4)", name: "手臂 / 恢复", en: "Arms / Recovery",
+    goal: "手臂细节 + 颈肩康复 + 训练周收尾",
+    standard: {
+      duration: "40-50 分钟",
+      warmup: ["肩关节绕环 前后各 15", "手臂空甩活动 × 30秒"],
+      ex: ["dbCurl", "hammer", "pushdown", "overhead", "facePull", "wrist", "deadHang"],
+      stretches: ["armShoulder", "armChest", "armWristFlex", "armWristExt", "armNeckLat", "armNeckDiag", "armChinTuck"]
+    },
+    fast: {
+      duration: "35-40 分钟",
+      strategy: "对抗肌超级组（A1→A2 不休 → 60秒 → 重复 3 轮）",
+      warmup: ["肩绕环 × 10", "手臂空甩 × 20秒"],
+      supersets: [
+        { label: "A", a: "dbCurl", b: "pushdown", rounds: 3, restBetween: 60 },
+        { label: "B", a: "hammer", b: "overhead", rounds: 3, restBetween: 60 }
+      ],
+      extra: ["wrist", "facePull", "deadHang"],
+      stretches: ["armShoulder", "armChest", "armWristFlex", "armWristExt", "armNeckLat", "armNeckDiag", "armChinTuck"]
+    }
+  }
+};
+
+// STRETCH DATABASE (all stretches used across all modules/sports)
+const STRETCHES = {
+  // M1 Push
+  pushDoor: {
+    n: "门框胸肌拉伸", e: "Door Frame Chest Stretch", time: 30, side: true,
+    primary: "手抵门框/柱子，身体转开，感受胸肌完全打开。",
+    detail: [
+      "站在门框或龙门架柱子旁",
+      "手肘弯 90°，前臂贴住门框",
+      "身体缓慢向相反方向转",
+      "感受胸大肌和肩前拉伸",
+      "肩胛骨要往中间收，不让肩膀前探",
+      "两种高度可选：肩高（练中束）+ 高位（练下束）"
+    ]
+  },
+  pushHipFlexor: {
+    n: "半跪髋屈肌拉伸", e: "Half-Kneeling Hip Flexor", time: 45, side: true,
+    primary: "跪地侧屁股必须夹紧——不夹就拉不到髋屈肌，全跑腰上。久坐腰痛的直接治疗。",
+    detail: [
+      "半跪姿（单膝跪地，垫毛巾）",
+      "前腿 90°撑住",
+      "上半身保持直立，不弯腰前倾",
+      "整体重心向前平移（像一块板）",
+      "夹紧跪地侧臀部——不夹感觉就跑腰上",
+      "感受大腿根部 + 腹股沟上方",
+      "慢慢呼吸让它松开，不要强行压"
+    ]
+  },
+  pushTricep: {
+    n: "三头肌拉伸", e: "Tricep Stretch", time: 30, side: true,
+    primary: "手摸同侧肩膀后方，另一只手把肘往头后方轻压。",
+    detail: [
+      "一只手摸同侧肩膀后方",
+      "另一只手轻轻把肘往头后方压",
+      "感受大臂后侧被拉开",
+      "不要硬压——压到拉伸感就停"
+    ]
+  },
+  pushShoulder: {
+    n: "肩袖后侧拉伸", e: "Posterior Shoulder Stretch", time: 30, side: true,
+    primary: "右臂横过胸前，左手从肘下把它拉向胸口。肩保持下沉。",
+    detail: [
+      "右臂水平伸直",
+      "左手从肘下方把右臂往胸口方向拉",
+      "右肩下沉不耸肩",
+      "感受右肩后侧（冈下肌区）",
+      "左侧问题侧若牵拉到颈部，减小拉伸角度"
+    ]
+  },
+  pushDeadHang: {
+    n: "Dead Hang 脊柱重置", e: "Dead Hang", time: 45, side: false,
+    primary: "完全放松腹部和肩膀，让肩胛自然上提，被动减压。",
+    detail: [
+      "戴助力带防止手滑",
+      "握住单杠，悬挂",
+      "完全放松——不要主动下沉肩膀",
+      "让肩胛自然上提（被动状态）",
+      "深呼吸，吸气胸腔扩张",
+      "感受脊柱节节拉开",
+      "腹部完全放松"
+    ]
+  },
+
+  // M2 Pull
+  pullChild: {
+    n: "婴儿式", e: "Child's Pose", time: 60, side: false,
+    primary: "跪地屁股坐脚后跟，手向前伸，拉开整个背部。",
+    detail: [
+      "跪地，双腿合拢或微分",
+      "屁股坐到脚后跟上",
+      "上半身前趴，手臂尽量前伸",
+      "额头贴地",
+      "深呼吸，每次呼气让背部更沉",
+      "变体：手臂略偏一侧，加强对侧背阔"
+    ]
+  },
+  pullLat: {
+    n: "背阔肌侧向拉伸", e: "Lat Side Stretch", time: 30, side: true,
+    primary: "抓住柱子，屁股向后向外坠，感受背阔肌完整拉伸。",
+    detail: [
+      "找一根柱子（龙门架柱子）",
+      "双手抓住柱子，与肩同高",
+      "屁股向后向外坠（不是简单前后）",
+      "感受背阔肌从腋下到骨盆侧面的拉伸",
+      "保持手臂伸直"
+    ]
+  },
+  pullThoracic: {
+    n: "胸椎松动（花生球）", e: "Thoracic Mobility", time: 180, side: false,
+    primary: "地上做，花生球横放在脊柱两侧，用呼吸松动。",
+    detail: [
+      "地上做，凳子太窄不稳",
+      "花生球横放，两个球在脊柱两侧（凹槽对准脊柱中线）",
+      "位置：肩胛骨之间开始",
+      "膝盖弯曲脚踩地，双手抱胸",
+      "每个位置停 30-60 秒",
+      "5-6 次深呼吸，呼气放松下沉",
+      "从上往下移动，到腰椎上方停止",
+      "腰椎不要压——腰椎需要稳定不需要松动",
+      "不用强求听到响声"
+    ]
+  },
+  pullChest: {
+    n: "胸肌拉伸（柱子）", e: "Chest Stretch", time: 30, side: true,
+    primary: "前倾久坐胸肌永远紧——M2 也需要拉。",
+    detail: [
+      "站在龙门架旁，右臂抬至 90°",
+      "前臂贴住柱子",
+      "身体缓慢向左转，直到胸肌被拉开",
+      "肩胛骨往中间收"
+    ]
+  },
+  pullDeadHang: {
+    n: "Dead Hang", e: "Dead Hang", time: 45, side: false,
+    primary: "配合下拉做完整脊柱牵引——M2 必做。",
+    detail: [
+      "助力带防止手滑",
+      "完全放松肩膀和腹部",
+      "深呼吸",
+      "感受脊柱节节拉开"
+    ]
+  },
+
+  // M3 Legs
+  legFigure4: {
+    n: "4字拉伸（臀部）", e: "Figure-4 Stretch", time: 45, side: true,
+    primary: "躺着翘二郎腿，抱住后腿往胸口方向拉。",
+    detail: [
+      "躺姿，双腿弯曲",
+      "右脚踝搭在左膝上方，形成 4 字",
+      "双手穿过间隙抓住左大腿后侧",
+      "把左腿拉向胸口",
+      "感受右臀部（梨状肌）被拉伸",
+      "坐姿变体：坐在椅子上，右脚踝搭左膝，身体前倾"
+    ]
+  },
+  legHam: {
+    n: "腘绳肌拉伸", e: "Hamstring Stretch", time: 30, side: true,
+    primary: "脚跟落地脚尖勾起，髋关节铰链式前倾。",
+    detail: [
+      "站姿或坐姿",
+      "一条腿伸直，脚跟着地脚尖勾起",
+      "另一条腿弯曲支撑",
+      "髋关节铰链式前倾（不弯腰）",
+      "感受大腿后侧拉伸",
+      "坐姿版：坐在地上一腿伸直一腿弯，身体前倾"
+    ]
+  },
+  legHipFlexor: {
+    n: "髋屈肌拉伸", e: "Hip Flexor Stretch", time: 45, side: true,
+    primary: "跪地侧屁股夹紧——和 M1 同一个动作。久坐必做。",
+    detail: [
+      "半跪姿（单膝跪地，垫毛巾）",
+      "前腿 90°撑住",
+      "整体重心向前平移",
+      "夹紧跪地侧臀部",
+      "感受大腿根部 + 腹股沟"
+    ]
+  },
+  legQuad: {
+    n: "股四头拉伸", e: "Quad Stretch", time: 30, side: true,
+    primary: "站姿，一只手扶墙，抓脚踝把脚跟拉向屁股。",
+    detail: [
+      "站姿，一只手扶墙或柱子",
+      "后抓对侧脚踝，把脚跟拉向屁股",
+      "膝盖朝下（不要向前伸）",
+      "臀部夹紧，腹部收紧",
+      "感受大腿前侧拉伸"
+    ]
+  },
+  legCalf: {
+    n: "小腿拉伸", e: "Calf Stretch", time: 30, side: true,
+    primary: "两个版本都要做：直腿拉腓肠肌，弯腿拉比目鱼肌。",
+    detail: [
+      "版本 1（腓肠肌）：墙壁前弓步站，后腿直，脚跟贴地",
+      "版本 2（比目鱼肌）：同样姿势，但后腿膝微弯",
+      "每个版本 30 秒/侧",
+      "网球落地缓冲的基础"
+    ]
+  },
+  legGlutePeanut: {
+    n: "臀部花生球滚动", e: "Glute Roll", time: 120, side: true,
+    primary: "花生球放屁股，一次一侧，找到最痛点停下深呼吸。",
+    detail: [
+      "坐在地上，花生球放在屁股下",
+      "一次滚一侧",
+      "找到最痛点（常在屁股侧面深处）",
+      "停下来深呼吸",
+      "每侧 2-3 分钟",
+      "腰和屁股痠痛时特别有用"
+    ]
+  },
+  legDeadHang: {
+    n: "Dead Hang", e: "Dead Hang", time: 45, side: false,
+    primary: "M3 必做——腿训练后脊柱也累了，重置一下。",
+    detail: [
+      "助力带",
+      "完全放松",
+      "深呼吸"
+    ]
+  },
+
+  // M4 Arms
+  armShoulder: {
+    n: "肩袖拉伸", e: "Cross-Body Shoulder Stretch", time: 30, side: true,
+    primary: "右臂水平伸直，用左手从肘下把右臂往胸口拉。",
+    detail: [
+      "右臂水平伸直",
+      "左手从肘下把右臂往胸口方向拉",
+      "右肩下沉不耸肩",
+      "感受右肩后侧（冈下肌区）",
+      "左侧问题侧若牵拉到颈部，减小角度"
+    ]
+  },
+  armChest: {
+    n: "胸肌拉伸", e: "Chest Stretch (柱子)", time: 30, side: true,
+    primary: "前臂贴柱子，身体向另一侧转开。肩胛骨往中间收。",
+    detail: [
+      "站在龙门架旁",
+      "右臂抬至 90°，前臂贴住柱子",
+      "身体缓慢向左转",
+      "肩胛骨往中间收，不肩膀前探"
+    ]
+  },
+  armWristFlex: {
+    n: "前臂屈肌拉伸", e: "Wrist Flexor Stretch", time: 30, side: true,
+    primary: "臂伸直掌心朝上，另一手把手指向下压。防网球肘必做。",
+    detail: [
+      "右臂伸直向前，掌心朝上",
+      "用左手把右手手指往下压，手腕背屈",
+      "感受前臂内侧（掌侧）",
+      "是网球肘预防的第一关键"
+    ]
+  },
+  armWristExt: {
+    n: "前臂伸肌拉伸", e: "Wrist Extensor Stretch", time: 30, side: true,
+    primary: "臂伸直掌心朝下，另一手把手指向下压。",
+    detail: [
+      "右臂伸直向前，掌心朝下",
+      "用左手把右手手指往下压，手腕掌屈",
+      "感受前臂外侧（背侧）",
+      "屈肌伸肌都要拉，只拉一侧会不平衡"
+    ]
+  },
+  armNeckLat: {
+    n: "颈部侧屈拉伸", e: "Neck Lateral Stretch", time: 30, side: true,
+    primary: "头缓慢向一侧倒，耳朵靠肩。左侧紧绷正常，锐痛立即停。",
+    detail: [
+      "头缓慢向左侧倒，左耳靠近左肩",
+      "右手垂下或放背后，固定右肩",
+      "感受右颈拉伸",
+      "换边时左侧若有紧绷感正常",
+      "锐痛立即停"
+    ]
+  },
+  armNeckDiag: {
+    n: "颈部斜向拉伸（仅左侧）", e: "Upper Trap Stretch 45°", time: 30, side: false,
+    primary: "头向右前方 45° 角低下去（看右裤兜）。左侧问题侧不对称做。",
+    detail: [
+      "头向右前方 45° 角低下去",
+      "就像在看右裤兜方向",
+      "右手轻放头顶辅助，不要用力压",
+      "感受左后侧颈肩交界处被拉伸",
+      "只拉这个方向，不对称做"
+    ]
+  },
+  armChinTuck: {
+    n: "Chin Tuck 收尾", e: "Chin Tuck Finish", time: 30, side: false,
+    primary: "放在拉伸最后做，重新激活深层颈屈肌。",
+    detail: [
+      "10次 × 3秒保持",
+      "在放松状态下重新激活深层颈屈肌",
+      "把颈椎位置复位"
+    ]
+  },
+
+  // TENNIS PRE
+  tennisPreWrist: {
+    n: "手腕旋转绕环", e: "Wrist Circles", time: 30, side: false,
+    primary: "双手伸直前举，手腕画大圆，前后各 15 次。",
+    detail: [
+      "双手伸直前举",
+      "手腕画大圆",
+      "先顺时针 15 次，再逆时针 15 次",
+      "激活网球专属的前臂屈伸"
+    ]
+  },
+  tennisPreShoulder: {
+    n: "肩关节绕环", e: "Shoulder Circles", time: 30, side: false,
+    primary: "肩膀向前向后大幅画圈各 15 次。",
+    detail: [
+      "站立，双手下垂",
+      "肩膀向前向上向后向下画大圆",
+      "前 15 次，后 15 次",
+      "幅度要大"
+    ]
+  },
+  tennisPreThoracic: {
+    n: "胸椎旋转", e: "Thoracic Rotations", time: 40, side: false,
+    primary: "骨盆锁死，肩膀带胸椎向两侧转——预防腰椎代偿挥拍。",
+    detail: [
+      "站立双脚固定",
+      "双手抱胸",
+      "骨盆和髋锁住不动",
+      "肩膀带胸椎向左向右转",
+      "每侧 10 次",
+      "预防腰椎代偿挥拍（护腰的关键）"
+    ]
+  },
+  tennisPreLegSwing: {
+    n: "腿部摆动", e: "Leg Swings", time: 60, side: true,
+    primary: "扶柱子，每条腿前后摆 15 次 + 左右摆 15 次。",
+    detail: [
+      "扶住柱子",
+      "前后大幅摆动腿 15 次",
+      "换向横向摆动 15 次",
+      "两条腿都做",
+      "髋关节全方位唤醒"
+    ]
+  },
+  tennisPreHamKick: {
+    n: "动态腘绳肌激活", e: "Dynamic Hamstring Kick", time: 30, side: false,
+    primary: "向前走，每步踢脚尖到对侧手。",
+    detail: [
+      "向前走",
+      "每一步右脚向前踢，同时左手前伸去摸脚尖",
+      "左右交替 10 次",
+      "动态激活，不是静态拉伸"
+    ]
+  },
+  tennisPreSplitStep: {
+    n: "Split Step 激活", e: "Split Step Activation", time: 30, side: false,
+    primary: "双脚弹跳 30 秒激活网球启动模式。",
+    detail: [
+      "微蹲",
+      "双脚轻弹",
+      "每次落地膝盖微弯",
+      "找到「随时可以往任何方向启动」的感觉",
+      "你每日不可妥协的那个动作"
+    ]
+  },
+  tennisPreSwing: {
+    n: "轻量空挥拍", e: "Shadow Swing", time: 40, side: false,
+    primary: "正手反手各 10 次，找感觉不发力。",
+    detail: [
+      "不带球挥拍",
+      "正手 10 次，反手 10 次",
+      "动作要完整但不需要发力",
+      "找今天的击球手感"
+    ]
+  },
+
+  // TENNIS POST
+  tennisPostShoulder: {
+    n: "肩袖拉伸", e: "Cross-Body Shoulder", time: 30, side: true,
+    primary: "打完球肩很紧——必做。右臂横过胸前，另一手从肘下拉。",
+    detail: [
+      "右臂水平伸直",
+      "左手从肘下把右臂往胸口方向拉",
+      "右肩下沉不耸肩",
+      "感受右肩后侧"
+    ]
+  },
+  tennisPostChest: {
+    n: "胸肌拉伸", e: "Chest Stretch", time: 30, side: true,
+    primary: "站在柱子旁，前臂贴柱子，身体向另一侧转开。",
+    detail: [
+      "站在柱子旁",
+      "前臂贴柱子 90°",
+      "身体缓慢向另一侧转",
+      "肩胛骨往中间收"
+    ]
+  },
+  tennisPostWristFlex: {
+    n: "前臂屈肌拉伸（防网球肘）", e: "Wrist Flexor Stretch", time: 30, side: true,
+    primary: "防网球肘第一关键——臂伸直掌心朝上，另一手把手指下压。",
+    detail: [
+      "右臂伸直向前，掌心朝上",
+      "用左手把右手手指往下压",
+      "感受前臂内侧",
+      "打完球屈肌会很紧",
+      "每次打完都要做——防网球肘的核心"
+    ]
+  },
+  tennisPostWristExt: {
+    n: "前臂伸肌拉伸", e: "Wrist Extensor Stretch", time: 30, side: true,
+    primary: "臂伸直掌心朝下，另一手把手指向下压。",
+    detail: [
+      "右臂伸直向前，掌心朝下",
+      "用左手把右手手指往下压",
+      "感受前臂外侧",
+      "伸肌也要拉，不对称会出问题"
+    ]
+  },
+  tennisPostHam: {
+    n: "腘绳肌拉伸", e: "Hamstring Stretch", time: 30, side: true,
+    primary: "脚跟落地脚尖勾起，髋铰链前倾。",
+    detail: [
+      "一条腿伸直，脚跟着地脚尖勾起",
+      "另一条腿弯曲支撑",
+      "髋关节铰链式前倾（不弯腰）",
+      "感受大腿后侧拉伸"
+    ]
+  },
+  tennisPostFigure4: {
+    n: "4字拉伸（臀部）", e: "Figure-4", time: 45, side: true,
+    primary: "躺着翘二郎腿，拉伸梨状肌。网球侧移动后必做。",
+    detail: [
+      "躺姿，双腿弯曲",
+      "右脚踝搭在左膝上方",
+      "双手抓住左大腿后侧，把左腿拉向胸口",
+      "感受右臀部（梨状肌）被拉伸",
+      "网球急停和侧移动都靠它"
+    ]
+  },
+  tennisPostCalf: {
+    n: "小腿拉伸（双版本）", e: "Calf Stretch", time: 30, side: true,
+    primary: "网球 Split Step 和急停都在踝——两个版本都要做。",
+    detail: [
+      "版本 1（腓肠肌）：弓步站，后腿直，脚跟贴地",
+      "版本 2（比目鱼肌）：同样姿势，但后腿膝微弯",
+      "每个版本 30 秒/侧"
+    ]
+  },
+  tennisPostNeckLat: {
+    n: "颈部侧屈拉伸", e: "Neck Lateral", time: 30, side: true,
+    primary: "打球时看球角度多——颈部要放松。",
+    detail: [
+      "头缓慢向一侧倒，耳朵靠肩",
+      "左侧紧绷正常，锐痛立即停"
+    ]
+  },
+  tennisPostNeckDiag: {
+    n: "颈部斜向（左侧 45°）", e: "Upper Trap 45°", time: 30, side: false,
+    primary: "头向右前 45° 低下，看右裤兜方向。",
+    detail: [
+      "头向右前方 45°",
+      "右手轻放头顶辅助",
+      "感受左后侧颈肩交界",
+      "只拉这个方向"
+    ]
+  },
+  tennisPostDeadHang: {
+    n: "Dead Hang 减压", e: "Dead Hang", time: 45, side: false,
+    primary: "打球脊柱压力大——收尾必做。",
+    detail: [
+      "助力带",
+      "完全放松",
+      "深呼吸，感受脊柱拉开"
+    ]
+  },
+
+  // SWIM PRE
+  swimPreShoulder: {
+    n: "肩关节大幅绕环", e: "Shoulder Circles (Large)", time: 40, side: false,
+    primary: "前后各 20 次——游泳肩就是一切。",
+    detail: [
+      "站立，双手下垂",
+      "肩膀画最大的圆",
+      "前 20 次，后 20 次",
+      "游泳肩关节活动度的基础"
+    ]
+  },
+  swimPreThoracic: {
+    n: "胸椎旋转", e: "Thoracic Rotations", time: 30, side: false,
+    primary: "站立双手抱胸，骨盆不动，肩膀带胸椎转。",
+    detail: [
+      "站立双脚固定",
+      "双手抱胸",
+      "骨盆和髋锁住",
+      "肩膀带胸椎向左向右转",
+      "每侧 10 次"
+    ]
+  },
+  swimPreAnkle: {
+    n: "脚踝绕环", e: "Ankle Circles", time: 30, side: true,
+    primary: "每脚 15 次——蛙泳和自由泳脚踝灵活性关键。",
+    detail: [
+      "坐着或站着都可以",
+      "脚踝画大圆",
+      "每脚前后各 15 次",
+      "蛙泳踢腿和自由泳打腿都需要脚踝柔韧"
+    ]
+  },
+  swimPreHip: {
+    n: "动态髋屈伸", e: "Dynamic Hip Stretch", time: 30, side: true,
+    primary: "高抬腿 10 次 + 后踢臀 10 次，每侧。",
+    detail: [
+      "每条腿高抬腿 10 次",
+      "然后脚跟踢向屁股 10 次",
+      "激活髋前后",
+      "换另一侧"
+    ]
+  },
+  swimPreCore: {
+    n: "核心激活（Dead Bug）", e: "Dead Bug", time: 60, side: false,
+    primary: "2 组 × 10 次，腰贴地。游泳换气不塌腰的关键。",
+    detail: [
+      "平躺，双手指向天花板",
+      "双腿抬起，膝盖 90°",
+      "对侧手脚同时伸直",
+      "腰全程贴地",
+      "2 组 × 10 次",
+      "游泳核心稳定的基础"
+    ]
+  },
+
+  // SWIM POST
+  swimPostLat: {
+    n: "背阔肌侧向拉伸", e: "Lat Side Stretch", time: 30, side: true,
+    primary: "游泳后背阔特别紧——抓柱子屁股后坠。",
+    detail: [
+      "抓住柱子，双手与肩同高",
+      "屁股向后向外坠",
+      "感受背阔从腋下到骨盆侧面",
+      "每侧 30 秒",
+      "游泳后第一必做"
+    ]
+  },
+  swimPostChest: {
+    n: "胸肌拉伸", e: "Chest Stretch", time: 30, side: true,
+    primary: "游泳胸肌用得多，拉开避免肩前内扣。",
+    detail: [
+      "站在柱子旁",
+      "前臂贴柱子",
+      "身体向另一侧转"
+    ]
+  },
+  swimPostAntShoulder: {
+    n: "肩前侧拉伸", e: "Anterior Shoulder Stretch", time: 30, side: false,
+    primary: "双手背后十指交扣，抬起，感受肩前和胸打开。",
+    detail: [
+      "双手背后十指交扣",
+      "手臂伸直往后上方抬",
+      "挺胸",
+      "深呼吸",
+      "感受胸和肩前侧被打开"
+    ]
+  },
+  swimPostTricep: {
+    n: "三头肌拉伸", e: "Tricep Stretch", time: 30, side: true,
+    primary: "手摸同侧肩膀后方，另一手把肘往头后方压。",
+    detail: [
+      "一只手摸同侧肩膀后方",
+      "另一只手把肘往头后方压",
+      "感受大臂后侧"
+    ]
+  },
+  swimPostHam: {
+    n: "腘绳肌拉伸", e: "Hamstring Stretch", time: 30, side: true,
+    primary: "游泳踢腿腘绳肌也在用。",
+    detail: [
+      "脚跟落地脚尖勾起",
+      "髋铰链式前倾",
+      "感受大腿后侧"
+    ]
+  },
+  swimPostCalf: {
+    n: "小腿拉伸", e: "Calf Stretch", time: 30, side: true,
+    primary: "蛙泳踢腿后小腿紧——两个版本都做。",
+    detail: [
+      "腓肠肌：后腿直脚跟贴地",
+      "比目鱼肌：后腿膝微弯",
+      "各 30 秒/侧"
+    ]
+  },
+  swimPostNeckLat: {
+    n: "颈部侧屈拉伸", e: "Neck Lateral", time: 30, side: true,
+    primary: "游泳抬头换气时颈部劳损——必做。",
+    detail: [
+      "头向一侧倒，耳朵靠肩",
+      "自由泳和蛙泳抬头后颈部会紧",
+      "每侧 30 秒"
+    ]
+  },
+  swimPostThoracic: {
+    n: "胸椎松动（花生球）", e: "Thoracic Mobility", time: 180, side: false,
+    primary: "地上做，花生球横放，用呼吸松动——3 分钟。",
+    detail: [
+      "花生球横放，脊柱两侧",
+      "从肩胛骨之间开始",
+      "每个位置 30-60 秒",
+      "深呼吸",
+      "从上往下移到腰椎上方"
+    ]
+  },
+  swimPostDeadHang: {
+    n: "Dead Hang", e: "Dead Hang", time: 45, side: false,
+    primary: "完全放松，脊柱重置。",
+    detail: [
+      "助力带",
+      "完全放松",
+      "深呼吸"
+    ]
+  }
+};
+
+// STRETCH COLLECTIONS (for standalone stretch views)
+const STRETCH_FLOWS = {
+  tennisPre: {
+    title: "网球前热身", en: "Tennis Warm-Up", color: "var(--tennis)", duration: "8-10 分钟",
+    desc: "动态拉伸为主——唤醒，不是松开。激活 > 拉伸。",
+    items: ["tennisPreWrist", "tennisPreShoulder", "tennisPreThoracic", "tennisPreLegSwing", "tennisPreHamKick", "tennisPreSplitStep", "tennisPreSwing"]
+  },
+  tennisPost: {
+    title: "网球后拉伸", en: "Tennis Cool-Down", color: "var(--tennis)", duration: "10-12 分钟",
+    desc: "静态拉伸为主。肩袖 + 前臂（防网球肘）是重点。",
+    items: ["tennisPostShoulder", "tennisPostChest", "tennisPostWristFlex", "tennisPostWristExt", "tennisPostHam", "tennisPostFigure4", "tennisPostCalf", "tennisPostNeckLat", "tennisPostNeckDiag", "tennisPostDeadHang"]
+  },
+  swimPre: {
+    title: "游泳前热身", en: "Swim Warm-Up", color: "var(--swim)", duration: "6-8 分钟",
+    desc: "重点是肩和脚踝——游泳的两大关节。",
+    items: ["swimPreShoulder", "swimPreThoracic", "swimPreAnkle", "swimPreHip", "swimPreCore"]
+  },
+  swimPost: {
+    title: "游泳后拉伸", en: "Swim Cool-Down", color: "var(--swim)", duration: "10-12 分钟",
+    desc: "背阔 + 胸椎是游泳特有的拉伸重点。",
+    items: ["swimPostLat", "swimPostChest", "swimPostAntShoulder", "swimPostTricep", "swimPostHam", "swimPostCalf", "swimPostNeckLat", "swimPostThoracic", "swimPostDeadHang"]
+  }
+};
+
+const NECK = [
+  { id: "green", color: "var(--green)", label: "GREEN · 绿灯", state: "颈部无感、活动自如", action: "标准训练，按计划执行" },
+  { id: "yellow", color: "var(--yellow)", label: "YELLOW · 黄灯", state: "轻微紧绷或晨起僵硬", action: "重量降至 RPE 6，避免过顶和颈后压力，面拉减重" },
+  { id: "red", color: "var(--red)", label: "RED · 红灯", state: "明显疼痛或牵拉", action: "跳过所有过顶/颈部受力，仅做拉伸 + Chin Tuck + Dead Hang" }
+];
+
+// =====================================================
+// STATE
+// =====================================================
+
+const state = {
+  view: "home",        // home, module, stretchFlow, settings
+  viewParam: null,     // module id or stretch flow key
+  mode: "standard",    // standard, fast
+  checks: {},          // exercise completion (session)
+  dailyChecks: {},     // daily essentials
+  neck: null,          // green, yellow, red, or null (not set)
+  expanded: {},        // which items are expanded
+  timer: { sec: 0, active: false, label: "" }
+};
+
+let timerInterval = null;
+
+function startTimer(sec, label) {
+  if (sec <= 0) return;
+  clearInterval(timerInterval);
+  state.timer = { sec, active: true, label };
+  render();
+  timerInterval = setInterval(() => {
+    state.timer.sec--;
+    if (state.timer.sec <= 0) {
+      state.timer.sec = 0;
+      state.timer.active = false;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.value = 880; g.gain.value = 0.15;
+        o.start(); o.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+      clearInterval(timerInterval);
+    }
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function cancelTimer() {
+  clearInterval(timerInterval);
+  state.timer = { sec: 0, active: false, label: "" };
+  render();
+}
+
+function addTimer(sec) {
+  state.timer.sec += sec;
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById("timer");
+  if (!el) return;
+  const t = state.timer;
+  if (!t.active && t.sec === 0) {
+    el.classList.remove("on");
+    return;
+  }
+  el.classList.add("on");
+  el.className = `timer on${t.sec === 0 && !t.active ? " done" : ""}`;
+  const mins = Math.floor(t.sec / 60);
+  const secs = t.sec % 60;
+  const timeStr = mins > 0 ? `${mins}:${String(secs).padStart(2, "0")}` : `${secs}s`;
+  el.innerHTML = `
+    <div>
+      <div class="timer-label">${t.sec === 0 ? "完成 · DONE" : t.label}</div>
+      <div class="timer-num">${timeStr}</div>
+    </div>
+    <div class="timer-btns">
+      ${t.active ? `<button class="timer-btn" onclick="addTimer(15)">+15s</button>` : ""}
+      <button class="timer-btn cancel" onclick="cancelTimer()">${t.sec === 0 ? "OK" : "✕"}</button>
+    </div>
+  `;
+}
+
+function navigate(view, param) {
+  state.view = view;
+  state.viewParam = param || null;
+  state.expanded = {};
+  window.scrollTo(0, 0);
+  render();
+}
+
+function setMode(m) { state.mode = m; render(); }
+
+function toggleCheck(key) {
+  state.checks[key] = !state.checks[key];
+  render();
+}
+
+function toggleDaily(id) {
+  state.dailyChecks[id] = !state.dailyChecks[id];
+  render();
+}
+
+function setNeck(id) {
+  state.neck = state.neck === id ? null : id;
+  render();
+}
+
+function toggleExpanded(key) {
+  state.expanded[key] = !state.expanded[key];
+  render();
+}
+
+function resetChecks() {
+  state.checks = {};
+  state.dailyChecks = {};
+  render();
+}
+
+// =====================================================
+// RENDER
+// =====================================================
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]); }
+
+function renderHome() {
+  const dc = DAILY.filter(d => state.dailyChecks[d.id]).length;
+  return `
+    <div class="header">
+      <div class="tag">Anti-Fragile Protocol · V5</div>
+      <h1 class="h1">反脆弱协议</h1>
+      <div class="sub-desc">双版本 · 交互式 · 可下载</div>
+    </div>
+    <div class="content">
+
+      <div class="section">
+        <div class="section-title"><span>◆ 每日不可妥协</span><span class="section-count">${dc}/${DAILY.length}</span></div>
+        ${DAILY.map(d => `
+          <div class="daily-card">
+            <div class="daily-head">
+              <button class="cbx ${state.dailyChecks[d.id] ? "on" : ""}" onclick="event.stopPropagation();toggleDaily('${d.id}')"></button>
+              <div style="flex:1;min-width:0" onclick="toggleExpanded('d_${d.id}')">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:4px">
+                  <div>
+                    <span class="daily-name ${state.dailyChecks[d.id] ? "line-through" : ""}">${d.n}</span>
+                    <span class="daily-en">${d.e}</span>
+                  </div>
+                  <span class="daily-time">${d.time}</span>
+                </div>
+                <div style="font-size:12px;color:${state.dailyChecks[d.id] ? "var(--dim)" : "#c8d2cb"};line-height:1.55">${d.primary}</div>
+                <button class="mini-btn ${state.expanded["d_" + d.id] ? "on" : ""}" style="margin-top:8px" onclick="event.stopPropagation();toggleExpanded('d_${d.id}')">${state.expanded["d_" + d.id] ? "▾ 收起" : "▸ 详细执行"}</button>
+                ${state.expanded["d_" + d.id] ? `
+                  <div class="ex-expand">
+                    <div class="block-title">EXECUTION</div>
+                    ${d.detail.map(x => `<div class="bullet">${esc(x)}</div>`).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      ${renderNeckProtocol()}
+
+      <div class="section">
+        <div class="section-title">◆ 训练模块</div>
+        <div class="flow-bar">
+          <div class="flow-items">
+            ${Object.values(MODULES).map((m, i, arr) => `
+              <span class="flow-item" style="color:${m.color};background:${m.color}15;border-color:${m.color}40">${m.id} ${m.name}</span>
+              ${i < arr.length - 1 ? '<span style="color:var(--muted)">→</span>' : ''}
+            `).join("")}
+          </div>
+          <div style="font-size:11.5px;color:var(--dim);line-height:1.55">
+            异步流 · 不看星期看恢复。<span style="color:var(--yellow)">硬规则：</span>每模块 10 天内至少 1 次。
+          </div>
+        </div>
+        <div class="tiles">
+          ${Object.values(MODULES).map(m => `
+            <div class="tile" style="border-left-color:${m.color}" onclick="navigate('module','${m.id}')">
+              <div>
+                <div class="tile-tag" style="color:${m.color}">${m.id}</div>
+                <div class="tile-name">${m.name}</div>
+                <div class="tile-en">${m.en}</div>
+              </div>
+              <div style="font-size:10.5px;color:var(--dim);line-height:1.4">${m.goal}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">◆ 运动前后拉伸</div>
+        <div class="tiles">
+          ${Object.entries(STRETCH_FLOWS).map(([key, f]) => `
+            <div class="tile" style="border-left-color:${f.color}" onclick="navigate('stretchFlow','${key}')">
+              <div>
+                <div class="tile-tag" style="color:${f.color}">${f.duration}</div>
+                <div class="tile-name">${f.title}</div>
+                <div class="tile-en">${f.en}</div>
+              </div>
+              <div style="font-size:10.5px;color:var(--dim);line-height:1.4">${f.desc}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">◆ 工具</div>
+        <div class="detail-section">
+          <div class="detail-section-title">快捷计时器</div>
+          <div style="font-size:11.5px;color:var(--dim);margin-bottom:10px;line-height:1.5">
+            通用计时——临时多休息一会儿、Dead Hang、拉伸。
+          </div>
+          <div class="quick-timer">
+            ${[30, 45, 60, 90, 120].map(s => `
+              <button class="mini-btn" onclick="startTimer(${s}, '通用计时')">⏱ ${s}s</button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-title">重置</div>
+          <button class="reset-btn" onclick="resetChecks()">↺ 清空今日所有勾选状态</button>
+        </div>
+      </div>
+
+      <div class="footer">
+        V5 · STANDALONE · ANTI-FRAGILE PROTOCOL<br>
+        <span class="sub">flow over force</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderNeckProtocol() {
+  const selected = state.neck;
+  return `
+    <div class="section">
+      <div class="section-title">◆ 颈椎预警</div>
+      <div style="font-size:11.5px;color:var(--dim);margin-bottom:10px;line-height:1.5">
+        ${selected ? "当前状态：" + NECK.find(n => n.id === selected).label.split(" ")[0] + "——点击切换或取消" : "点击对应的灯选择当前颈部状态"}
+      </div>
+      <div class="neck-row">
+        ${NECK.map(n => `
+          <button class="neck-btn ${selected === null ? "on" : (selected === n.id ? "on" : "dim")}"
+            style="color:${n.color};border-color:${n.color};background:${selected === n.id ? n.color + "22" : (selected === null ? n.color + "10" : "transparent")}"
+            onclick="setNeck('${n.id}')">
+            ● ${n.label.split(" ")[0].replace(/[A-Z]/g, "")}灯
+          </button>
+        `).join("")}
+      </div>
+      ${selected ? (() => {
+        const n = NECK.find(x => x.id === selected);
+        return `
+          <div class="neck-status-box" style="background:${n.color}10;border:1px solid ${n.color}40;border-left:3px solid ${n.color}">
+            <div style="font-family:var(--mono);font-size:11px;color:${n.color};font-weight:700;margin-bottom:4px;letter-spacing:0.08em">${n.label}</div>
+            <div style="color:var(--dim);font-size:12px;margin-bottom:5px">${n.state}</div>
+            <div style="color:var(--text);font-size:12.5px;line-height:1.5">${n.action}</div>
+          </div>
+        `;
+      })() : `<div class="neck-hint">▲ 未选择</div>`}
+    </div>
+  `;
+}
+
+function renderExercise(exId, keyPrefix, color) {
+  const e = EX[exId];
+  if (!e) return "";
+  const key = `${keyPrefix}_${exId}`;
+  const done = state.checks[key];
+  const expandKey = `ex_${key}`;
+  const expanded = state.expanded[expandKey];
+
+  return `
+    <div class="ex ${done ? "done" : ""}" style="border-left-color:${color}">
+      <div class="ex-head">
+        <button class="cbx ${done ? "on" : ""}" onclick="toggleCheck('${key}')"></button>
+        <div class="ex-body">
+          <div onclick="toggleExpanded('${expandKey}')" style="cursor:pointer">
+            <div class="ex-row1">
+              <span class="ex-name">${e.n} <span class="ex-en">${e.e}</span></span>
+              <span class="pill" style="color:${color};background:${color}15;border:1px solid ${color}40">${e.sets}</span>
+            </div>
+            <div class="ex-load">${e.load} · ${e.rpe}</div>
+            <div class="ex-primary">${e.primary}</div>
+          </div>
+          <div class="btn-row">
+            <button class="mini-btn ${expanded ? "on" : ""}" onclick="toggleExpanded('${expandKey}')">${expanded ? "▾ 收起" : "▸ 详细"}</button>
+            <button class="mini-btn timer" onclick="startTimer(${e.rest}, '${e.n}组间')">⏱ 休息 ${e.rest}s</button>
+          </div>
+          ${expanded ? `
+            <div class="ex-expand">
+              <div class="block-title">EXECUTION</div>
+              ${e.detail.map(d => `<div class="bullet">${esc(d)}</div>`).join("")}
+              ${e.mistakes ? `
+                <div class="block-title" style="margin-top:12px">COMMON MISTAKES</div>
+                ${e.mistakes.map(m => `
+                  <div class="mistake">
+                    <span class="mistake-what">✗ ${esc(m.what)}</span>
+                    <span class="mistake-why"> → ${esc(m.why)}</span>
+                    <div class="mistake-fix">${esc(m.fix)}</div>
+                  </div>
+                `).join("")}
+              ` : ""}
+              ${e.flag ? `<div class="flag-yellow">🟡 ${esc(e.flag)}</div>` : ""}
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderStretch(sId, color) {
+  const s = STRETCHES[sId];
+  if (!s) return "";
+  const expandKey = `s_${sId}`;
+  const expanded = state.expanded[expandKey];
+  const totalTime = s.side ? s.time * 2 : s.time;
+
+  return `
+    <div class="stretch" style="border-left-color:${color}">
+      <div onclick="toggleExpanded('${expandKey}')" style="cursor:pointer">
+        <div class="ex-row1">
+          <span class="ex-name">${s.n} <span class="ex-en">${s.e}</span></span>
+          <span class="pill" style="color:${color};background:${color}15;border:1px solid ${color}40">${s.time}秒${s.side ? "/侧" : ""}</span>
+        </div>
+        <div class="ex-primary" style="margin-top:4px">${s.primary}</div>
+      </div>
+      <div class="btn-row">
+        <button class="mini-btn ${expanded ? "on" : ""}" onclick="toggleExpanded('${expandKey}')">${expanded ? "▾ 收起" : "▸ 详细"}</button>
+        <button class="mini-btn timer" onclick="startTimer(${s.time}, '${s.n}')">⏱ ${s.time}s</button>
+        ${s.side ? `<button class="mini-btn timer" onclick="startTimer(${s.time}, '${s.n} 换边')">⏱ 换边 ${s.time}s</button>` : ""}
+      </div>
+      ${expanded ? `
+        <div class="ex-expand">
+          <div class="block-title">EXECUTION</div>
+          ${s.detail.map(d => `<div class="bullet">${esc(d)}</div>`).join("")}
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+function renderModule() {
+  const m = MODULES[state.viewParam];
+  if (!m) return renderHome();
+  const d = m[state.mode];
+  const color = state.mode === "fast" ? "var(--fast)" : m.color;
+
+  const exList = d.ex || [];
+  const ssList = d.supersets || [];
+  const extraList = d.extra || [];
+  const allKeys = [
+    ...exList.map(e => `${m.id}_${state.mode}_${e}`),
+    ...ssList.flatMap(ss => [`${m.id}_${state.mode}_${ss.a}_super`, `${m.id}_${state.mode}_${ss.b}_super`]),
+    ...extraList.map(e => `${m.id}_${state.mode}_${e}`)
+  ];
+  const done = allKeys.filter(k => state.checks[k]).length;
+  const pct = allKeys.length ? (done / allKeys.length) * 100 : 0;
+
+  return `
+    <div class="header sub">
+      <button class="back-btn" onclick="navigate('home')">‹</button>
+      <div style="flex:1">
+        <div class="tag" style="color:${m.color};margin-bottom:4px">${m.id} · ${m.en}</div>
+        <h2 class="h2">${m.name}</h2>
+        <div class="sub-desc" style="margin-top:2px">${m.goal}</div>
+      </div>
+    </div>
+
+    <div class="content">
+      ${renderNeckProtocol()}
+
+      <div class="section">
+        <div class="section-title">
+          <span>◆ 训练</span>
+          <span style="font-family:var(--mono);color:${done === allKeys.length && allKeys.length ? "var(--green)" : "var(--dim)"}">${done}/${allKeys.length}</span>
+        </div>
+
+        ${allKeys.length ? `<div class="progress"><div class="progress-bar" style="width:${pct}%;background:${done === allKeys.length ? "var(--green)" : color}"></div></div>` : ""}
+
+        <div class="mode-toggle" style="margin-top:14px">
+          <button class="mode-btn ${state.mode === "standard" ? "on" : ""}"
+            style="${state.mode === "standard" ? 'background:rgba(74,222,128,0.15);border-color:rgba(74,222,128,0.5);color:var(--accent)' : ''}"
+            onclick="setMode('standard')">
+            <span>标准版</span>
+            <span class="en">Standard</span>
+          </button>
+          <button class="mode-btn ${state.mode === "fast" ? "on" : ""}"
+            style="${state.mode === "fast" ? 'background:rgba(251,146,60,0.15);border-color:rgba(251,146,60,0.5);color:var(--fast)' : ''}"
+            onclick="setMode('fast')">
+            <span>快速版</span>
+            <span class="en">Fast</span>
+          </button>
+        </div>
+
+        <div class="duration-row">
+          <span class="pill" style="color:#0a0e0c;background:${color};border:1px solid ${color}">${d.duration}</span>
+          ${state.mode === "fast" ? '<span style="font-size:10px;color:var(--fast);font-family:var(--mono)">● 压缩模式</span>' : ''}
+        </div>
+
+        ${m.note ? `<div class="alert-yellow">⚠ ${m.note}</div>` : ""}
+
+        ${state.mode === "fast" && d.strategy ? `
+          <div class="alert-fast">
+            <span style="color:var(--fast);font-weight:700;font-size:10px;letter-spacing:0.1em;text-transform:uppercase">策略 </span>
+            ${d.strategy}
+          </div>
+        ` : ""}
+
+        ${d.warmup ? `
+          <div style="margin-bottom:16px">
+            <div class="block-title">▸ 热身（5 分钟）</div>
+            ${d.warmup.map(w => `<div class="warmup-item">${esc(w)}</div>`).join("")}
+          </div>
+        ` : ""}
+
+        <div class="block-title" style="margin-bottom:10px">▸ 训练</div>
+
+        ${exList.map(eId => renderExercise(eId, `${m.id}_${state.mode}`, color)).join("")}
+
+        ${ssList.map(ss => `
+          <div class="superset">
+            <div class="superset-head">● SUPERSET ${ss.label} · ${ss.rounds} 轮 · 组间 ${ss.restBetween}秒</div>
+            ${renderExercise(ss.a, `${m.id}_${state.mode}`, color).replace('_' + ss.a + '"', '_' + ss.a + '_super"')}
+            <div class="no-rest">↓ 不休息 ↓</div>
+            ${renderExercise(ss.b, `${m.id}_${state.mode}`, color).replace('_' + ss.b + '"', '_' + ss.b + '_super"')}
+            <div style="text-align:right;margin-top:6px">
+              <button class="mini-btn" style="color:${color};background:${color}12;border:1px solid ${color}40" onclick="startTimer(${ss.restBetween}, '${ss.label}组间')">⏱ 超级组组间 ${ss.restBetween}s</button>
+            </div>
+          </div>
+        `).join("")}
+
+        ${extraList.map(eId => renderExercise(eId, `${m.id}_${state.mode}`, color)).join("")}
+      </div>
+
+      <div class="section">
+        <div class="section-title">◆ 练后拉伸</div>
+        ${d.stretches.map(sId => renderStretch(sId, "var(--m4)")).join("")}
+      </div>
+
+      <div class="footer">
+        ${m.id} · ${m.name.toUpperCase()} · ${state.mode.toUpperCase()}
+      </div>
+    </div>
+  `;
+}
+
+function renderStretchFlow() {
+  const f = STRETCH_FLOWS[state.viewParam];
+  if (!f) return renderHome();
+
+  return `
+    <div class="header sub">
+      <button class="back-btn" onclick="navigate('home')">‹</button>
+      <div style="flex:1">
+        <div class="tag" style="color:${f.color};margin-bottom:4px">${f.en}</div>
+        <h2 class="h2">${f.title}</h2>
+        <div class="sub-desc" style="margin-top:2px">${f.desc}</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="section">
+        <div class="duration-row">
+          <span class="pill" style="color:#0a0e0c;background:${f.color};border:1px solid ${f.color}">${f.duration}</span>
+          <span style="font-size:10px;color:var(--dim);font-family:var(--mono)">${f.items.length} 个动作</span>
+        </div>
+        ${f.items.map(sId => renderStretch(sId, f.color)).join("")}
+      </div>
+
+      <div class="footer">
+        ${f.en.toUpperCase()}
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  let html = "";
+  if (state.view === "module") html = renderModule();
+  else if (state.view === "stretchFlow") html = renderStretchFlow();
+  else html = renderHome();
+
+  document.getElementById("app").innerHTML = html + `
+    <div id="timer" class="timer"></div>
+  `;
+  updateTimerDisplay();
+}
+
+// =====================================================
+// INIT
+// =====================================================
+
+window.addEventListener("DOMContentLoaded", render);
+if (document.readyState !== "loading") render();
+</script>
+</body>
+</html>
